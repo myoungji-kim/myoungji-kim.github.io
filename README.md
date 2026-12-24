@@ -8,6 +8,7 @@
 | `img/` | 화면에 쓰는 그림. `og.png`는 링크를 공유할 때 나오는 그림 |
 | `fonts/` | 원티드 산스와 라이선스(SIL OFL 1.1) |
 | `brand/` | 로고 PNG(흰 배경, 투명 배경). SVG 원본은 `img/ddingji-logo.svg` |
+| `DESIGN.md` | 적용된 디자인: 색, 글자 크기, 부품 |
 | `CNAME` | ddingji.com 연결. 지우면 주소 연결이 끊어집니다 |
 
 ## 새 작업물 넣기
