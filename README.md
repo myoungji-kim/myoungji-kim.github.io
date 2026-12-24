@@ -1,6 +1,6 @@
 # ddingji.com
 
-띵지의 작은 작업실 홈 화면입니다. `main`에 푸시하면 https://ddingji.com 에 바로 반영됩니다.
+띵지의 미니 실험실 홈 화면입니다. `main`에 푸시하면 https://ddingji.com 에 바로 반영됩니다.
 
 | 위치 | 내용 |
 |---|---|
