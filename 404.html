@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<script>
+// 그리기 전에 언어를 정한다: 주소의 ?lang= → 전에 고른 것 → 브라우저 언어.
+// 검색 로봇은 영어 브라우저로 들어와 검색 결과가 영어로 바뀔 수 있어 한국어를 보여 준다
+(() => {
+  const known = v => v === 'ko' || v === 'en';
+  let lang = new URLSearchParams(location.search).get('lang');
+  try { known(lang) ? localStorage.setItem('lang', lang) : lang = localStorage.getItem('lang'); } catch {}
+  document.documentElement.lang = known(lang) ? lang : /^ko/i.test(navigator.language) || /bot|yeti/i.test(navigator.userAgent) ? 'ko' : 'en';
+})();
+</script>
+<noscript><style>.lang { display: none !important; }</style></noscript>
+<title data-en="Huh? | ddingji’s mini lab">어? | 띵지의 미니 실험실</title>
+<!-- 깊은 주소에서도 이 파일이 그대로 뜨므로 경로는 모두 / 로 시작한다 -->
+<link rel="icon" href="/favicon.png?v=2">
+<style>
+@font-face { font-family: 'Wanted Sans'; src: url(/fonts/wanted-sans-400.woff2); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Wanted Sans'; src: url(/fonts/wanted-sans-600.woff2); font-weight: 600; font-display: swap; }
+body { margin: 0; font-family: 'Wanted Sans', sans-serif; color: #17171a; word-break: keep-all; background: radial-gradient(60% 480px at 0% 160px, #cfdcff, transparent 70%), radial-gradient(55% 480px at 100% 520px, #e4d6ff, transparent 70%), #f7f7f8; min-height: 100vh; }
+main { box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; min-height: 100svh; padding: 72px 20px 96px; text-align: center; }
+h1 { margin: 0; font-size: 120px; font-weight: 600; line-height: 1.1; letter-spacing: -.04em; }
+.q { display: inline-block; transform-origin: 50% 90%; animation: tilt .9s .4s ease-out; }
+@keyframes tilt { 0%, 100% { transform: none; } 30%, 65% { transform: rotate(13deg); } 85% { transform: rotate(-3deg); } }
+.line { margin: 20px 0 0; color: #5a5a63; font-size: 17px; line-height: 1.6; }
+.home { box-sizing: border-box; display: inline-flex; align-items: center; gap: 12px; height: 60px; margin-top: 36px; padding: 0 16px 0 22px; border: 1px solid #fff; border-radius: 30px; background: rgba(255,255,255,.6); box-shadow: 0 14px 36px -18px rgba(50,60,130,.35); color: inherit; font-size: 17px; font-weight: 600; letter-spacing: -.02em; text-decoration: none; }
+.home img { display: block; }
+.go { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: rgba(255,255,255,.92); box-shadow: 0 2px 8px rgba(50,60,130,.25); transition: transform .2s; }
+.home:hover .go { transform: translateX(3px); }
+.go svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.lang button:focus-visible, a:focus-visible { outline: 2px solid #17171a; outline-offset: 2px; }
+/* 언어 전환 */
+html:not([lang="en"]) .en, html[lang="en"] .ko { display: none !important; }
+.lang { display: flex; align-items: center; color: #5a5a63; font-size: 13px; line-height: 1; }
+.lang button { box-sizing: border-box; width: 44px; height: 44px; padding: 0 8px; border: 0; background: none; color: inherit; font: inherit; text-align: right; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.lang button:last-child { text-align: left; }
+.lang span { opacity: .45; }
+html[lang="ko"] .lang [lang="ko"], html[lang="en"] .lang [lang="en"] { color: #17171a; font-weight: 600; }
+.lang { position: absolute; top: 20px; right: 2px; }
+@media (max-width: 600px) {
+  main { padding: 64px 16px 88px; }
+  .lang { top: 6px; right: 0; }
+  h1 { font-size: 88px; }
+  .line { margin-top: 14px; font-size: 15px; }
+  .home { height: 56px; margin-top: 30px; font-size: 16px; }
+}
+@media (prefers-reduced-motion: reduce) { .q { animation: none; } .go { transition: none; } }
+</style>
+</head>
+<body>
+<main>
+  <h1><span class="ko">어<span class="q">?</span></span><span class="en">Huh<span class="q">?</span></span></h1>
+  <p class="line"><span class="ko">여기엔 아무것도 없어요.</span><span class="en">There’s nothing here.</span></p>
+  <a class="home" href="/"><img src="/img/ddingji-logo.svg" alt="" width="72" height="24"><span class="ko">홈으로 가기</span><span class="en">Go home</span><span class="go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+</main>
+<div class="lang" role="group" aria-label="언어" data-en="Language"><button type="button" lang="ko" aria-label="KO 한국어">KO</button><span aria-hidden="true">|</span><button type="button" lang="en" aria-label="EN English">EN</button></div>
+<script>
+// 언어 전환. 글은 .ko / .en 을 CSS 가 고르고, 여기서는 제목 · 그림 설명 · 버튼 이름만 바꾼다
+(() => {
+  const root = document.documentElement, buttons = document.querySelectorAll('.lang button');
+  const swaps = [...document.querySelectorAll('[data-en]')].map(el => {
+    const attr = ['alt', 'aria-label', 'title'].find(a => el.hasAttribute(a));
+    return { el, attr, ko: attr ? el.getAttribute(attr) : el.textContent, en: el.dataset.en };
+  });
+  function show(lang) {
+    root.lang = lang;
+    for (const s of swaps) s.attr ? s.el.setAttribute(s.attr, s[lang]) : s.el.textContent = s[lang];
+    for (const b of buttons) b.setAttribute('aria-pressed', b.lang === lang);
+  }
+  for (const b of buttons) b.addEventListener('click', () => {
+    try { localStorage.setItem('lang', b.lang); } catch {}
+    const url = new URL(location.href);
+    if (url.searchParams.has('lang')) { url.searchParams.set('lang', b.lang); history.replaceState(history.state, '', url); }
+    show(b.lang);
+  });
+  // 뒤로 가기로 되살아난 페이지는 스크립트를 다시 돌리지 않는다
+  addEventListener('pageshow', e => {
+    if (!e.persisted) return;
+    try { show(localStorage.getItem('lang') || root.lang); } catch {}
+  });
+  show(root.lang);
+})();
+</script>
+</body>
+</html>
