@@ -108,6 +108,11 @@ footer { margin-top: 40px; color: #5a5a63; }
 :is(.who:hover, .who:focus-visible, .who:active, .who.play) .face svg { animation: hop .55s ease-out; }
 :is(.who:hover, .who:focus-visible, .who:active, .who.play) .eyes path { animation: blink .5s .1s; }
 @media (prefers-reduced-motion: reduce) { .go { transition: none; } .who .face svg, .who .eyes path { animation: none !important; } }
+/* 스노우볼 카드 */
+.shot.snow { background: radial-gradient(80% 90% at 0% 20%, #cfdcff, transparent 75%), radial-gradient(80% 90% at 100% 90%, #e4d6ff, transparent 75%), #f7f7f8; }
+.shot.snow img { left: 50%; top: 8px; width: 156px; margin-left: -80px; }
+.snowball h2 img { width: 25px; }
+@media (max-width: 600px) { .shot.snow img { top: 6px; width: 142px; margin-left: -74px; } .snowball h2 img { width: 22px; } }
 </style>
 </head>
 <body>
@@ -133,6 +138,14 @@ footer { margin-top: 40px; color: #5a5a63; }
       <p><span class="ko">알아서 잘라 두는 컷편집 프로그램</span><span class="en">Rough cuts, made for you (in Korean)</span></p>
     </div>
     <div class="shot"><img src="img/ddingcut.png" alt="띵컷 타임라인 화면" data-en="DDingCut timeline" width="1440" height="900"></div>
+    <span class="go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+  </a>
+  <a class="card snowball" href="snowball/">
+    <div class="text">
+      <h2><img src="img/snowball-icon.webp" alt=""><span class="ko">스노우볼</span><span class="en">Snow Globe</span></h2>
+      <p><span class="ko">흔들기 전 루돌프 멀미 주의</span><span class="en">Caution: reindeer gets dizzy</span></p>
+    </div>
+    <div class="shot snow"><img src="img/snowball.webp" alt="산타 모자를 쓴 띵지와 루돌프가 든 스노우볼" data-en="A snow globe with ddingji in a Santa hat and a reindeer"></div>
     <span class="go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
   </a>
   <footer>
