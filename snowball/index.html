@@ -129,9 +129,105 @@ const lerp = (a, b, p) => a + (b - a) * p;
 
 // ── 소리: 홈의 노란 점과 같은 실로폰 배음 ─────────────
 const PARTIALS = [[1, 1, 1.9], [2.756, .28, .6], [5.404, .1, .2]];
-let audio, master, muted = false, touched = false;
+// ── 캐롤: 징글벨(1857년 곡)을 재즈 네 박자로 편곡해 악기 소리까지 직접 만든다 ─────────────
+const BEAT = 60 / 172, HALF = BEAT * 16; // 네 마디씩 이어 붙인다
+const hz = n => 440 * 2 ** ((n - 69) / 12);
+// 마디마다 [박, 음, 길이]. 뒤 반박은 .67 에 놓아 통통 튄다
+const TUNE = {
+  start: [[0, 76, 1], [1, 76, 1], [2, 76, 2], [4, 76, 1], [5, 76, 1], [6, 76, 2], [8, 76, 1], [9, 79, 1], [10, 72, 1.6], [11.67, 74, .4], [12, 76, 2.4], [14.67, 67, .3], [15, 69, .6], [15.67, 72, .4]],
+  open: [[0, 77, 1], [1, 77, 1], [2, 77, 1.6], [3.67, 77, .4], [4, 77, 1], [5, 76, 1], [6, 76, 1], [7, 76, .6], [7.67, 76, .4], [8, 76, 1], [9, 74, 1], [10, 74, 1], [11, 76, 1], [12, 74, 2], [14, 79, 1.6]],
+  end: [[0, 77, 1], [1, 77, 1], [2, 77, 1.6], [3.67, 77, .4], [4, 77, 1], [5, 76, 1], [6, 76, 1], [7, 76, .6], [7.67, 76, .4], [8, 79, 1], [9, 79, 1], [10, 77, 1], [11, 74, 1], [12, 72, 4]],
+};
+const CHORDS = {
+  start: [[0, 52, 55, 59, 62], [1.67, 52, 55, 59, 62], [4, 52, 55, 59, 60], [5.67, 52, 55, 59, 60], [8, 53, 57, 60, 64], [9.67, 53, 57, 60, 64], [12, 52, 55, 59, 62], [13.67, 52, 57, 58, 62]],
+  open: [[0, 53, 57, 60, 62], [1.67, 53, 57, 60, 62], [5, 52, 55, 60, 62], [6.67, 55, 58, 61, 64], [8, 54, 57, 60, 64], [9.67, 54, 57, 60, 64], [12, 53, 57, 60, 64], [13.67, 53, 57, 59, 63]],
+  end: [[0, 53, 57, 60, 62], [1.67, 53, 57, 60, 62], [5, 52, 55, 60, 62], [6.67, 55, 58, 61, 64], [8, 53, 57, 60, 64], [9.67, 53, 57, 59, 62], [12, 52, 57, 62, 67]],
+};
+const BASS = {
+  start: [36, 40, 43, 47, 45, 43, 40, 45, 38, 45, 43, 41, 48, 46, 43, 42],
+  open: [41, 45, 48, 45, 40, 43, 45, 49, 50, 48, 45, 42, 43, 45, 47, 43],
+  end: [41, 45, 48, 45, 40, 43, 45, 49, 50, 45, 43, 47, 36],
+};
+function band(ctx, out) {
+  const bus = ctx.createGain(), press = ctx.createDynamicsCompressor(), wet = ctx.createGain(), hall = ctx.createConvolver();
+  bus.gain.value = .62; press.threshold.value = -16; press.ratio.value = 3; wet.gain.value = .2;
+  const rate = ctx.sampleRate, noise = ctx.createBuffer(1, rate, rate), room = ctx.createBuffer(2, rate * 1.4, rate);
+  noise.getChannelData(0).forEach((_, i, a) => { a[i] = Math.random() * 2 - 1; });
+  for (const c of [0, 1]) room.getChannelData(c).forEach((_, i, a) => { a[i] = (Math.random() * 2 - 1) * (1 - i / a.length) ** 4; });
+  hall.buffer = room;
+  bus.connect(press).connect(out); bus.connect(hall).connect(wet).connect(press);
+
+  // 짧게 솟았다가 사그라드는 소리 하나. 진폭은 시작값에서 length 초 뒤 0 가까이로 내려간다
+  function voice(t, level, attack, length, pan = 0) {
+    const g = ctx.createGain(), p = ctx.createStereoPanner();
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(level, t + attack); g.gain.exponentialRampToValueAtTime(level * .001, t + attack + length);
+    p.pan.value = pan; g.connect(p).connect(bus);
+    return g;
+  }
+  function tone(t, f, type, end, to) {
+    const o = ctx.createOscillator();
+    o.type = type; o.frequency.value = f; o.connect(to); o.start(t); o.stop(end);
+    return o;
+  }
+  function hiss(t, end, type, f, q, to) {
+    const s = ctx.createBufferSource(), b = ctx.createBiquadFilter();
+    s.buffer = noise; s.loop = true; b.type = type; b.frequency.value = f; b.Q.value = q;
+    s.connect(b).connect(to); s.start(t, Math.random() * .8); s.stop(end);
+  }
+  const vibes = (t, n, len, level) => {
+    const f = hz(n), ring = .7 + len * BEAT * 1.9;
+    const shiver = ctx.createGain(), depth = ctx.createGain(); // 날개가 도는 떨림
+    depth.gain.value = .16; tone(t, 5.4, 'sine', t + ring, depth); depth.connect(shiver.gain); shiver.connect(voice(t, level, .004, ring, .12));
+    tone(t, f, 'sine', t + ring, shiver);
+    tone(t, f * 3.98, 'sine', t + .5, voice(t, level * .34, .002, .4, .12));
+    tone(t, f * 9.1, 'sine', t + .1, voice(t, level * .12, .001, .07, .12));
+  };
+  const piano = (t, n, len, level, pan) => {
+    const f = hz(n), g = voice(t, level, .006, len, pan), bite = ctx.createGain();
+    bite.gain.setValueAtTime(f * 2.4, t); bite.gain.exponentialRampToValueAtTime(f * .25, t + .4);
+    const o = tone(t, f, 'sine', t + len, g); tone(t, f, 'sine', t + len, bite); bite.connect(o.frequency);
+  };
+  const bass = (t, n, len) => {
+    const f = hz(n), low = ctx.createBiquadFilter(), g = voice(t, .5, .010, len, -.05);
+    low.type = 'lowpass'; low.frequency.setValueAtTime(1100, t); low.frequency.exponentialRampToValueAtTime(260, t + .22); low.connect(g);
+    tone(t, f, 'triangle', t + len, low);
+    const o = tone(t, f * 2, 'sine', t + .25, voice(t, .2, .004, .24, -.05)); o.frequency.exponentialRampToValueAtTime(f * 1.98, t + .2);
+  };
+  const ride = (t, level) => { hiss(t, t + .4, 'highpass', 7600, .7, voice(t, level, .001, .28, .35)); };
+  const brush = (t, level) => { hiss(t, t + .3, 'bandpass', 2600, .6, voice(t, level, .035, .2, -.3)); };
+  const sleigh = (t, level) => {
+    hiss(t, t + .15, 'bandpass', 9000, 2.5, voice(t, level * .8, .002, .1, -.35));
+    for (const f of [5210, 6440, 7730]) tone(t, f * (1 + Math.random() * .012), 'sine', t + .22, voice(t, level * .16, .002, .16, -.35));
+  };
+
+  // 네 마디를 t 부터 연주한다. part: start | open(이어짐) | end(끝맺음)
+  return (t, part) => {
+    const last = part === 'end', loose = () => (Math.random() - .5) * .012;
+    const at = b => t + b * BEAT;
+    for (const [b, n, len] of TUNE[part]) {
+      const fill = part === 'start' && b > 14;
+      vibes(at(b) + (fill ? 0 : .008), n, len, fill ? .13 : .27);
+      if (!fill) piano(at(b), n - 12, .5 + len * BEAT, .055, .12);
+    }
+    for (const [b, ...notes] of CHORDS[part]) notes.forEach((n, i) => {
+      const close = last && b === 12;
+      piano(at(b) + (close ? i * .045 : i * .004) + loose() * .5, n, close ? 3 : b % 4 ? .32 : .75, close ? .11 : b % 4 ? .075 : .095, -.25 + i * .06);
+    });
+    BASS[part].forEach((n, i) => bass(at(i) + loose() * .4, n, last && i === 12 ? 2.2 : BEAT * 1.5));
+    for (let b = 0; b < (last ? 12 : 16); b++) {
+      ride(at(b), b % 2 ? .2 : .13); sleigh(at(b), b % 2 ? .22 : .13);
+      if (b % 2) { ride(at(b + .67), .10); brush(at(b), .28); }
+    }
+    if (last) { // 끝 화음 위로 반짝이며 올라간다
+      ride(at(12), .26); sleigh(at(12), .24);
+      [79, 81, 86, 88].forEach((n, i) => vibes(at(12.67 + i * .5), n, 2, .10 - i * .012));
+      for (let i = 0; i < 7; i++) sleigh(at(13 + i * .25), .12 * (1 - i / 7));
+    }
+  };
+}
+let audio, master, play, song, stirred = -9, muted = false, touched = false;
 try { muted = localStorage.getItem('ding-muted') === '1'; } catch {}
-// iOS는 손을 뗄 때(click)만 소리를 허용하므로 거기서 미리 깨워 둔다
+// 휴대폰은 손을 뗄 때만 소리를 허용하므로 거기서 미리 깨워 둔다
 function unlock() {
   touched = true;
   if (!audio) {
@@ -139,6 +235,7 @@ function unlock() {
     master = audio.createGain();
     master.gain.value = muted ? 0 : 1;
     master.connect(audio.destination);
+    play = band(audio, master);
   }
   if (audio.state !== 'running') audio.resume();
 }
@@ -154,6 +251,21 @@ function ding() {
     osc.connect(gain).connect(master);
     osc.start(t);
     osc.stop(t + length);
+  }
+}
+// 눈이 날리는 동안 캐롤을 이어 간다. 네 마디가 끝날 때마다 그사이 또 흔들었으면 이어 가고, 아니면 맺는다
+function carol() {
+  const now = performance.now() / 1000;
+  if (energy > .4) stirred = now;
+  if (!touched || !audio || audio.state !== 'running') return;
+  if (!song) {
+    if (now - stirred > .8) return; // 소리 장치가 늦게 깨어나도 놓치지 않는다
+    song = { part: 'start', next: audio.currentTime + .06 };
+    play(song.next, song.part); song.next += HALF;
+  } else if (audio.currentTime > song.next - .25) {
+    if (song.part === 'end') { if (audio.currentTime > song.next) song = null; return; }
+    song.part = song.part === 'open' ? 'start' : now - stirred < 2 ? 'open' : 'end';
+    play(song.next, song.part); song.next += HALF;
   }
 }
 function showSound() {
@@ -323,9 +435,9 @@ function snow(dt, gx, gy) {
   }
   landed += (ground / N - landed) * Math.min(1, dt * 2.5);
   if (air > N * .2) flying = true;
-  if (flying && air === 0) { flying = false; glint = 0; ding(); }
+  if (flying && air === 0 && !song) { flying = false; glint = 0; ding(); } // "띵"은 캐롤이 끝난 뒤의 마지막 음이다
   if (glint < 1.5) glint += dt * .9;
-  return air > 0 || glint < 1.5 || Math.abs(ground / N - landed) > .002;
+  return air > 0 || flying || glint < 1.5 || Math.abs(ground / N - landed) > .002;
 }
 
 // ── 구슬의 움직임: 손끝에 용수철로 매달린 물렁한 유리 ─────────────
@@ -702,9 +814,10 @@ function tick(now) {
   let busy = false;
   for (let i = 0; i < steps; i++) busy = move(dt / steps) || busy;
   busy = snow(dt, Math.sin(body.a), Math.cos(body.a)) || busy;
+  carol();
   draw();
   if (document.hidden) return;
-  if (busy) frame = requestAnimationFrame(tick);
+  if (busy || song) frame = requestAnimationFrame(tick);
   else if (!reduced.matches) timer = setTimeout(wake, SET.pace - performance.now() % SET.pace);
 }
 function wake() {
@@ -713,6 +826,7 @@ function wake() {
   last = performance.now(); frame = requestAnimationFrame(tick);
 }
 document.addEventListener('visibilitychange', () => {
+  if (audio) document.hidden ? audio.suspend() : audio.resume();
   if (!document.hidden) return wake();
   cancelAnimationFrame(frame); clearTimeout(timer); frame = 0;
 });
@@ -720,6 +834,7 @@ document.addEventListener('visibilitychange', () => {
 // ── 손 ─────────────
 globe.addEventListener('pointerdown', e => {
   if (e.button || held) return;
+  if (e.pointerType === 'mouse') unlock(); // 마우스는 누르는 순간 소리가 허용된다
   held = { id: e.pointerId, x: e.clientX, y: e.clientY };
   globe.setPointerCapture(e.pointerId);
   if (!reduced.matches) { body.ty = -.05; body.tv -= 1.1; }
@@ -733,7 +848,7 @@ globe.addEventListener('pointermove', e => {
   wake();
 });
 const drop = e => { if (held && e.pointerId === held.id) { globe.moved = held.moved; held = null; body.tx = body.ty = 0; wake(); } };
-globe.addEventListener('pointerup', drop);
+globe.addEventListener('pointerup', e => { unlock(); drop(e); }); // 손가락으로 끌면 click 이 오지 않는다
 globe.addEventListener('pointercancel', drop);
 // 끌지 않고 누르기만 하거나 Enter·Space 를 누르면 알아서 흔든다
 globe.addEventListener('click', e => { unlock(); if (e.detail === 0 || !globe.moved) shake(); });
