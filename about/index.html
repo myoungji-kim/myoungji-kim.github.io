@@ -41,6 +41,11 @@ h1 { margin: 2px 0 0; font-size: 24px; font-weight: 600; line-height: 1.4; lette
 .dark .contact a { border-color: rgba(255,255,255,.28); background: rgba(255,255,255,.1); color: var(--ink); }
 .home .night, .dark .home .day { display: none; }
 .dark .home .night { display: inline; }
+.home .go { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: rgba(255,255,255,.92); box-shadow: 0 2px 8px rgba(50,60,130,.25); color: #17171a; transition: transform .2s; }
+.home:hover .go { transform: translateX(3px); }
+.home .go svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.dark .home .go { background: rgba(255,255,255,.16); box-shadow: none; color: var(--ink); }
+@media (prefers-reduced-motion: reduce) { .home .go { transition: none; } }
 /* 언어 전환 */
 html:not([lang="en"]) .en, html[lang="en"] .ko { display: none !important; }
 .lang { display: flex; align-items: center; color: var(--soft); font-size: 13px; line-height: 1; }
@@ -105,7 +110,7 @@ html[lang="ko"] .lang [lang="ko"], html[lang="en"] .lang [lang="en"] { color: va
       <a href="mailto:ddingji.kim@gmail.com" aria-label="메일 보내기" data-en="Send an email"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M4 8l8 5.5L20 8"/></svg></a>
       <a href="https://www.youtube.com/@ddingji" aria-label="유튜브" data-en="YouTube"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="M10.5 9.5l4 2.5-4 2.5z"/></svg></a>
   </div>
-  <a class="home" href="../" aria-label="띵지의 미니 실험실 홈으로" data-en="Home, ddingji’s mini lab"><img class="day" src="../img/ddingji-logo.svg" alt="" width="72" height="24"><img class="night" src="../img/ddingji-logo-white.svg" alt="" width="72" height="24"><span class="ko">띵지의 미니 실험실</span><span class="en">ddingji’s mini lab</span></a>
+  <a class="home" href="../" aria-label="띵지의 미니 실험실 홈으로" data-en="Home, ddingji’s mini lab"><img class="day" src="../img/ddingji-logo.svg" alt="" width="72" height="24"><img class="night" src="../img/ddingji-logo-white.svg" alt="" width="72" height="24"><span class="ko">띵지의 미니 실험실</span><span class="en">ddingji’s mini lab</span><span class="go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
 </main>
 <div class="lang" role="group" aria-label="언어" data-en="Language"><button type="button" lang="ko" aria-label="KO 한국어">KO</button><span aria-hidden="true">|</span><button type="button" lang="en" aria-label="EN English">EN</button></div>
 <script>
