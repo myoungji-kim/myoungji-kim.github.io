@@ -138,8 +138,8 @@ a:hover > .go { transform: translateX(3px); }
     }
     if (audio.state !== 'running') audio.resume();
     const t = audio.currentTime + .005 + delay, pitch = hz(note + 12);
-    strike(pitch, t, .05);
-    strike(pitch, t + .085, .12);
+    strike(pitch, t, .03);
+    strike(pitch, t + .085, .072);
   }
 
   // 배경음악: 누르는 동안 쿵짝 반주가 이어지고, 인사할 때 노래 한 곡을 들려준 뒤 끝난다
@@ -157,12 +157,12 @@ a:hover > .go { transform: translateX(3px); }
   }
   function bar(t, [bass, ...chord], tune = []) {
     // 휴대폰 스피커는 낮은 소리를 거의 못 내므로 한두 옥타브 위를 겹친다
-    for (const [up, level] of [[0, .08], [12, .09], [24, .05]]) {
+    for (const [up, level] of [[0, .116], [12, .131], [24, .072]]) {
       pluck(bass + up, t, level, .7);
       pluck(bass + up + 7, t + BEAT * 2, level * .8, .6);
     }
-    for (const beat of [1, 3]) for (const n of chord) { pluck(n, t + BEAT * beat, .05, .36); pluck(n + 12, t + BEAT * beat, .03, .28); }
-    for (const [beat, n] of tune) { pluck(n, t + BEAT * beat, .11, 1.1, 'sine'); pluck(n + 12, t + BEAT * beat, .035, .6, 'sine'); }
+    for (const beat of [1, 3]) for (const n of chord) { pluck(n, t + BEAT * beat, .072, .36); pluck(n + 12, t + BEAT * beat, .043, .28); }
+    for (const [beat, n] of tune) { pluck(n, t + BEAT * beat, .16, 1.1, 'sine'); pluck(n + 12, t + BEAT * beat, .051, .6, 'sine'); }
   }
   function conduct() {
     const now = audio.currentTime;
