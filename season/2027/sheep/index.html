@@ -35,6 +35,8 @@ main { flex: 1; min-height: 0; width: min(100vw - 32px, 960px); padding-top: 72p
 /* 단추는 화면 전체지만 눌리는 곳은 양뿐이다 */
 .flock { position: relative; flex: 0 1 480px; min-height: 0; width: 100%; padding: 0; border: 0; background: none; outline: none; font: inherit; pointer-events: none; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
 .sheep { position: absolute; left: 0; top: 0; width: var(--base); transform-origin: 0 0; transition: transform .45s cubic-bezier(.3, .9, .4, 1); pointer-events: auto; cursor: pointer; }
+/* 한자리를 계속 눌러도 양 사이 틈에 걸리지 않게 눌리는 곳을 넓힌다 */
+.sheep::after { content: ''; position: absolute; inset: -12%; }
 .sheep::before { content: ''; position: absolute; left: 6%; right: 6%; bottom: -5%; height: 13%; background: radial-gradient(closest-side, rgba(62,66,140,.3), rgba(80,84,170,.12) 55%, transparent); }
 /* 새로 나오는 양보다 그림자가 먼저 보이지 않게 한다 */
 .sheep::before { animation: shade .3s .2s backwards; }
@@ -328,6 +330,7 @@ a:hover > .go { transform: translateX(3px); }
     herd.forEach(s => s.el.style.transition = '');
   }
   base = slots(1)[0].size;
+  flock.style.setProperty('--base', base + 'px');
   add();
   sayYear();
   new ResizeObserver(fit).observe(flock);
