@@ -45,7 +45,7 @@ main { flex: 1; min-height: 0; width: min(100vw - 32px, 960px); padding-top: 72p
 .together .wave { animation-name: together; animation-delay: 0s !important; }
 @keyframes together { 0%, 100% { background-position: 0 0; } 25%, 75% { background-position: 50% 0; } 50% { background-position: 100% 0; } }
 .flock:focus-visible::after { content: ''; position: absolute; inset: -4px; border: 2px solid #17171a; border-radius: 24px; }
-.count { margin: 24px 0 0; font-size: 24px; font-weight: 600; line-height: 1.4; letter-spacing: -.025em; text-align: center; }
+.count { margin: 48px 0 0; font-size: 24px; font-weight: 600; line-height: 1.4; letter-spacing: -.025em; text-align: center; }
 .hint { margin: 4px 0 24px; min-height: 1.6em; color: #5a5a63; font-size: 17px; line-height: 1.6; text-align: center; transition: opacity .4s; }
 .hint.gone { opacity: 0; }
 .seasons { position: absolute; z-index: 1; top: 20px; left: 20px; display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; color: #5a5a63; font-size: 13px; line-height: 1; text-decoration: none; }
@@ -77,7 +77,7 @@ a:hover > .go { transform: translateX(3px); }
 @media (prefers-reduced-motion: reduce) { .wave { animation: none; } .go { transition: none; } }
 @media (max-width: 600px) {
   .flock { flex-basis: 400px; }
-  .count { margin-top: 16px; font-size: 18px; }
+  .count { margin-top: 32px; font-size: 18px; }
   .hint { font-size: 15px; margin-bottom: 16px; }
   .seasons { top: 12px; left: 12px; }
 }
