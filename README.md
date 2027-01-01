@@ -17,6 +17,8 @@
 | `brand/` | 로고 PNG(흰 배경, 투명 배경). SVG 원본은 `img/ddingji-logo.svg` |
 | `DESIGN.md` | 적용된 디자인: 색, 글자 크기, 부품 |
 | `CNAME` | ddingji.com 연결. 지우면 주소 연결이 끊어집니다 |
+| `robots.txt`, `sitemap.xml` | 검색 로봇에게 알려 주는 페이지 주소 목록 |
+| `google6862821d70cc0252.html` | Google 검색 도구의 소유 확인 파일. 지우면 확인이 풀립니다. 네이버 확인 태그는 `index.html`의 `<head>`에 있습니다 |
 
 ## 새 작업물 넣기
 
@@ -44,6 +46,7 @@
 홈과 문서
 
 - [ ] `index.html`에 카드를 추가합니다. 아이콘과 실제 화면 그림은 `img/`에 두고, 이름과 한 줄 설명은 두 언어로 씁니다
+- [ ] `sitemap.xml`에 새 페이지의 전체 주소(`https://ddingji.com/…/`)를 더합니다. 옮긴 옛 주소는 넣지 않습니다
 - [ ] 위의 파일 표와 `DESIGN.md`에 새 페이지를 적습니다
 
 확인
