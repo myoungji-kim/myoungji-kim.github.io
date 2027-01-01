@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+// 그리기 전에 언어를 정한다: 주소의 ?lang= → 전에 고른 것 → 브라우저 언어.
+// 검색 로봇은 영어 브라우저로 들어와 검색 결과가 영어로 바뀔 수 있어 한국어를 보여 준다
+(() => {
+  const known = v => v === 'ko' || v === 'en';
+  let lang = new URLSearchParams(location.search).get('lang');
+  try { known(lang) ? localStorage.setItem('lang', lang) : lang = localStorage.getItem('lang'); } catch {}
+  document.documentElement.lang = known(lang) ? lang : /^ko/i.test(navigator.language) || /bot|yeti/i.test(navigator.userAgent) ? 'ko' : 'en';
+})();
+</script>
+<noscript><style>.lang { display: none !important; }</style></noscript>
+<title data-en="What’s this season’s thing? | ddingji’s mini lab">이번 계절엔 뭐 하지 | 띵지의 미니 실험실</title>
+<meta name="description" content="심심할 때마다 하나씩 늘어나요">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ddingji.com/season/">
+<meta property="og:title" content="이번 계절엔 뭐 하지">
+<meta property="og:description" content="심심할 때마다 하나씩 늘어나요">
+<meta property="og:image" content="https://ddingji.com/img/og.png?v=2">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../favicon.png?v=2">
+<link rel="apple-touch-icon" href="../favicon.png?v=2">
+<style>
+@font-face { font-family: 'Wanted Sans'; src: url(../fonts/wanted-sans-400.woff2); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Wanted Sans'; src: url(../fonts/wanted-sans-600.woff2); font-weight: 600; font-display: swap; }
+html { --wave: url(../img/sheep-wave.webp); }
+body { box-sizing: border-box; display: flex; flex-direction: column; align-items: center; min-height: 100vh; min-height: 100dvh; margin: 0; font-family: 'Wanted Sans', sans-serif; color: #17171a; word-break: keep-all; background: radial-gradient(60% 480px at 0% 160px, #cfdcff, transparent 70%), radial-gradient(55% 480px at 100% 520px, #e4d6ff, transparent 70%), #f7f7f8; }
+main { box-sizing: border-box; flex: 1; width: 100%; max-width: 520px; padding: 72px 20px 24px; display: flex; flex-direction: column; justify-content: center; }
+h1 { margin: 0; font-size: 24px; font-weight: 600; line-height: 1.4; letter-spacing: -.025em; text-align: center; }
+.line { margin: 4px 0 24px; color: #5a5a63; font-size: 17px; line-height: 1.6; text-align: center; }
+.card { position: relative; display: block; overflow: hidden; border-radius: 24px; background: rgba(255,255,255,.6); border: 1px solid #fff; box-shadow: 0 14px 36px -18px rgba(50,60,130,.35); color: inherit; text-decoration: none; }
+.card .go { position: absolute; right: 16px; bottom: 24px; width: 28px; height: 28px; }
+.card .go svg { width: 14px; height: 14px; }
+.show { padding: 24px 0 16px; background: radial-gradient(70% 90% at 0% 20%, #cfdcff, transparent 75%), radial-gradient(70% 90% at 100% 90%, #e4d6ff, transparent 75%), #f7f7f8; }
+.show .wave { width: 232px; margin: 0 auto; }
+.text { padding: 16px 60px 20px 24px; }
+h2 { margin: 0; font-size: 20px; font-weight: 600; line-height: 1.4; letter-spacing: -.02em; }
+.text p { margin: 0; color: #5a5a63; font-size: 14.5px; line-height: 1.5; }
+.text .when { font-size: 13px; }
+.past { margin: 24px 0 8px; padding-left: 4px; color: #5a5a63; font-size: 13px; font-weight: 400; letter-spacing: 0; }
+.small { display: flex; align-items: center; height: 96px; }
+.small + .small { margin-top: 12px; }
+.small img { width: 64px; margin-left: 24px; }
+.small .text { padding: 0 60px 0 16px; }
+.small h2 { font-size: 17px; }
+.small .text p { font-size: 13px; }
+.small .go { bottom: 50%; margin-bottom: -14px; }
+html:not([lang="en"]) .en, html[lang="en"] .ko { display: none !important; }
+.sound { position: absolute; z-index: 1; top: 20px; right: 20px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid #fff; border-radius: 50%; background: rgba(255,255,255,.6); color: #5a5a63; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.sound svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.sound .off, .muted .sound .on { display: none; }
+.muted .sound .off { display: inline; }
+.lang { position: absolute; z-index: 1; top: 20px; right: 54px; display: flex; align-items: center; color: #5a5a63; font-size: 13px; line-height: 1; }
+.lang button { box-sizing: border-box; width: 44px; height: 44px; padding: 0 8px; border: 0; background: none; color: inherit; font: inherit; text-align: right; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.lang button:last-child { text-align: left; }
+.lang span { opacity: .45; }
+html[lang="ko"] .lang [lang="ko"], html[lang="en"] .lang [lang="en"] { color: #17171a; font-weight: 600; }
+.sound:focus-visible, .lang button:focus-visible, a:focus-visible { outline: 2px solid #17171a; outline-offset: 2px; }
+.home { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-bottom: 20px; padding: 0 8px; color: #5a5a63; font-size: 14.5px; text-decoration: none; }
+.go { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: rgba(255,255,255,.92); box-shadow: 0 2px 8px rgba(50,60,130,.25); color: #17171a; transition: transform .2s; }
+a:hover > .go { transform: translateX(3px); }
+.go svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+/* 그림 세 장이 가로로 붙은 한 장을 1 → 2 → 3 → 2 로 넘긴다 */
+.wave { display: block; aspect-ratio: 1; background: var(--wave) 0 0 / 300% 100% no-repeat; animation: wave 1s step-end infinite; }
+@keyframes wave { 0%, 100% { background-position: 0 0; } 25%, 75% { background-position: 50% 0; } 50% { background-position: 100% 0; } }
+@media (max-width: 600px) {
+  .lang { top: 12px; right: 46px; }
+  .sound { top: 12px; right: 12px; }
+  .home { font-size: 13px; margin-bottom: 12px; }
+}
+@media (prefers-reduced-motion: reduce) { .wave { animation: none; } .go { transition: none; } }
+.lang { right: 12px; }
+@media (max-width: 600px) {
+  main { padding: 64px 16px 16px; }
+  h1 { font-size: 18px; }
+  .line { margin: 2px 0 20px; font-size: 13px; }
+  .card { border-radius: 20px; }
+  .show .wave { width: 208px; }
+  .text { padding-left: 18px; }
+  h2 { font-size: 17px; }
+  .text p { font-size: 13px; }
+  .small img { margin-left: 18px; }
+  .card .go { right: 12px; }
+  .lang { right: 4px; }
+}
+</style>
+</head>
+<body>
+<main>
+  <h1><span class="ko">이번 계절엔 뭐 하지</span><span class="en">What’s this season’s thing?</span></h1>
+  <p class="line"><span class="ko">심심할 때마다 하나씩 늘어나요</span><span class="en">One more whenever I get bored</span></p>
+  <a class="card" href="2027/sheep/">
+    <div class="show"><span class="wave" role="img" aria-label="팔을 흔드는 붉은양" data-en="A red sheep waving its arms"></span></div>
+    <div class="text">
+      <p class="when"><span class="ko">2027년 1월 · 새해</span><span class="en">January 2027 · New Year</span></p>
+      <h2><span class="ko">붉은 양의 해</span><span class="en">Red Sheep</span></h2>
+      <p><span class="ko">2027년 새해 복 많이 받으세요</span><span class="en">2027 is the Year of the Red Sheep</span></p>
+    </div>
+    <span class="go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+  </a>
+  <h2 class="past"><span class="ko">지난 계절</span><span class="en">Past seasons</span></h2>
+  <a class="card small" href="2026/snowball/">
+    <img src="../img/snowball.webp" alt="산타 모자를 쓴 띵지와 루돌프가 든 스노우볼" data-en="A snow globe with ddingji in a Santa hat and a reindeer" width="720" height="808" style="height: auto">
+    <div class="text">
+      <p class="when"><span class="ko">2026년 12월 · 크리스마스</span><span class="en">December 2026 · Christmas</span></p>
+      <h2><span class="ko">스노우볼</span><span class="en">Snow Globe</span></h2>
+      <p><span class="ko">흔들기 전 루돌프 멀미 주의</span><span class="en">Caution: reindeer gets dizzy</span></p>
+    </div>
+    <span class="go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+  </a>
+</main>
+<a class="home" href="../" aria-label="띵지의 미니 실험실 홈으로" data-en="Home, ddingji’s mini lab"><img src="../img/ddingji-logo.svg" alt="" width="72" height="24"><span class="ko">띵지의 미니 실험실</span><span class="en">ddingji’s mini lab</span><span class="go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+<div class="lang" role="group" aria-label="언어" data-en="Language"><button type="button" lang="ko" aria-label="KO 한국어">KO</button><span aria-hidden="true">|</span><button type="button" lang="en" aria-label="EN English">EN</button></div>
+<script>
+// 언어 전환. 글은 .ko / .en 을 CSS 가 고르고, 여기서는 제목 · 그림 설명 · 버튼 이름만 바꾼다
+(() => {
+  const root = document.documentElement, buttons = document.querySelectorAll('.lang button');
+  const swaps = [...document.querySelectorAll('[data-en]')].map(el => {
+    const attr = ['alt', 'aria-label', 'title'].find(a => el.hasAttribute(a));
+    return { el, attr, ko: attr ? el.getAttribute(attr) : el.textContent, en: el.dataset.en };
+  });
+  function show(lang) {
+    root.lang = lang;
+    for (const s of swaps) s.attr ? s.el.setAttribute(s.attr, s[lang]) : s.el.textContent = s[lang];
+    for (const b of buttons) b.setAttribute('aria-pressed', b.lang === lang);
+  }
+  for (const b of buttons) b.addEventListener('click', () => {
+    try { localStorage.setItem('lang', b.lang); } catch {}
+    const url = new URL(location.href);
+    if (url.searchParams.has('lang')) { url.searchParams.set('lang', b.lang); history.replaceState(history.state, '', url); }
+    show(b.lang);
+  });
+  // 뒤로 가기로 되살아난 페이지는 스크립트를 다시 돌리지 않는다
+  addEventListener('pageshow', e => {
+    if (!e.persisted) return;
+    try { show(localStorage.getItem('lang') || root.lang); } catch {}
+  });
+  show(root.lang);
+})();
+</script>
+<script data-goatcounter="https://ddingcut.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>

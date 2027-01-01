@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+// 그리기 전에 언어를 정한다: 주소의 ?lang= → 전에 고른 것 → 브라우저 언어.
+// 검색 로봇은 영어 브라우저로 들어와 검색 결과가 영어로 바뀔 수 있어 한국어를 보여 준다
+(() => {
+  const known = v => v === 'ko' || v === 'en';
+  let lang = new URLSearchParams(location.search).get('lang');
+  try { known(lang) ? localStorage.setItem('lang', lang) : lang = localStorage.getItem('lang'); } catch {}
+  document.documentElement.lang = known(lang) ? lang : /^ko/i.test(navigator.language) || /bot|yeti/i.test(navigator.userAgent) ? 'ko' : 'en';
+})();
+</script>
+<noscript><style>.lang { display: none !important; }</style></noscript>
+<title data-en="Red Sheep | ddingji’s mini lab">붉은 양의 해 | 띵지의 미니 실험실</title>
+<meta name="description" content="2027년 새해 복 많이 받으세요">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ddingji.com/season/2027/sheep/">
+<meta property="og:title" content="붉은 양의 해">
+<meta property="og:description" content="2027년 새해 복 많이 받으세요">
+<meta property="og:image" content="https://ddingji.com/img/og-sheep.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../../../favicon.png?v=2">
+<link rel="apple-touch-icon" href="../../../favicon.png?v=2">
+<style>
+@font-face { font-family: 'Wanted Sans'; src: url(../../../fonts/wanted-sans-400.woff2); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Wanted Sans'; src: url(../../../fonts/wanted-sans-600.woff2); font-weight: 600; font-display: swap; }
+html { height: 100%; --wave: url(../../../img/sheep-wave.webp); }
+body { position: fixed; inset: 0; margin: 0; overflow: hidden; display: flex; flex-direction: column; align-items: center; font-family: 'Wanted Sans', sans-serif; color: #17171a; word-break: keep-all; background: radial-gradient(60% 480px at 0% 160px, #cfdcff, transparent 70%), radial-gradient(55% 480px at 100% 520px, #e4d6ff, transparent 70%), #f7f7f8; }
+main { flex: 1; min-height: 0; width: min(100vw - 32px, 960px); padding-top: 72px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+/* 단추는 화면 전체지만 눌리는 곳은 양뿐이다 */
+.flock { position: relative; flex: 0 1 480px; min-height: 0; width: 100%; padding: 0; border: 0; background: none; outline: none; font: inherit; pointer-events: none; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+.sheep { position: absolute; left: 0; top: 0; width: var(--base); transform-origin: 0 0; transition: transform .45s cubic-bezier(.3, .9, .4, 1); pointer-events: auto; cursor: pointer; }
+.sheep::before { content: ''; position: absolute; left: 6%; right: 6%; bottom: -5%; height: 13%; background: radial-gradient(closest-side, rgba(62,66,140,.3), rgba(80,84,170,.12) 55%, transparent); }
+/* 새로 나오는 양보다 그림자가 먼저 보이지 않게 한다 */
+.sheep::before { animation: shade .3s .2s backwards; }
+@keyframes shade { from { opacity: 0; } }
+.hop { position: relative; display: block; transform-origin: 50% 97%; }
+.leave { pointer-events: none; opacity: 0; transition: opacity .18s; }
+/* 이름이 다른 같은 동작. 바꾸는 순간 모두 처음부터 함께 시작해 팔이 맞는다 */
+.together .wave { animation-name: together; animation-delay: 0s !important; }
+@keyframes together { 0%, 100% { background-position: 0 0; } 25%, 75% { background-position: 50% 0; } 50% { background-position: 100% 0; } }
+.flock:focus-visible::after { content: ''; position: absolute; inset: -4px; border: 2px solid #17171a; border-radius: 24px; }
+.count { margin: 24px 0 0; font-size: 24px; font-weight: 600; line-height: 1.4; letter-spacing: -.025em; text-align: center; }
+.hint { margin: 4px 0 24px; min-height: 1.6em; color: #5a5a63; font-size: 17px; line-height: 1.6; text-align: center; transition: opacity .4s; }
+.hint.gone { opacity: 0; }
+.seasons { position: absolute; z-index: 1; top: 20px; left: 20px; display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; color: #5a5a63; font-size: 13px; line-height: 1; text-decoration: none; }
+.seasons:hover { color: #17171a; }
+html:not([lang="en"]) .en, html[lang="en"] .ko { display: none !important; }
+.sound { position: absolute; z-index: 1; top: 20px; right: 20px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid #fff; border-radius: 50%; background: rgba(255,255,255,.6); color: #5a5a63; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.sound svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.sound .off, .muted .sound .on { display: none; }
+.muted .sound .off { display: inline; }
+.lang { position: absolute; z-index: 1; top: 20px; right: 54px; display: flex; align-items: center; color: #5a5a63; font-size: 13px; line-height: 1; }
+.lang button { box-sizing: border-box; width: 44px; height: 44px; padding: 0 8px; border: 0; background: none; color: inherit; font: inherit; text-align: right; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.lang button:last-child { text-align: left; }
+.lang span { opacity: .45; }
+html[lang="ko"] .lang [lang="ko"], html[lang="en"] .lang [lang="en"] { color: #17171a; font-weight: 600; }
+.sound:focus-visible, .lang button:focus-visible, a:focus-visible { outline: 2px solid #17171a; outline-offset: 2px; }
+.home { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-bottom: 20px; padding: 0 8px; color: #5a5a63; font-size: 14.5px; text-decoration: none; }
+.go { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: rgba(255,255,255,.92); box-shadow: 0 2px 8px rgba(50,60,130,.25); color: #17171a; transition: transform .2s; }
+a:hover > .go { transform: translateX(3px); }
+.go svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+/* 그림 세 장이 가로로 붙은 한 장을 1 → 2 → 3 → 2 로 넘긴다 */
+.wave { display: block; aspect-ratio: 1; background: var(--wave) 0 0 / 300% 100% no-repeat; animation: wave 1s step-end infinite; }
+@keyframes wave { 0%, 100% { background-position: 0 0; } 25%, 75% { background-position: 50% 0; } 50% { background-position: 100% 0; } }
+@media (max-width: 600px) {
+  .lang { top: 12px; right: 46px; }
+  .sound { top: 12px; right: 12px; }
+  .home { font-size: 13px; margin-bottom: 12px; }
+}
+@media (prefers-reduced-motion: reduce) { .wave { animation: none; } .go { transition: none; } }
+@media (max-width: 600px) {
+  .flock { flex-basis: 400px; }
+  .count { margin-top: 16px; font-size: 18px; }
+  .hint { font-size: 15px; margin-bottom: 16px; }
+  .seasons { top: 12px; left: 12px; }
+}
+@media (prefers-reduced-motion: reduce) { .sheep, .leave, .hint { transition: none; } .sheep::before { animation: none; } }
+</style>
+</head>
+<body>
+<main>
+  <h1 class="sr"><span class="ko">2027년 붉은양</span><span class="en">2027, Year of the Red Sheep</span></h1>
+  <button class="flock" type="button" aria-label="팔을 흔드는 붉은양. 누르면 한 마리씩 늘어난다" data-en="A red sheep waving its arms. Press to add one more"></button>
+  <p class="count" aria-live="polite"></p>
+  <p class="hint"><span class="ko">양을 눌러 27마리까지 세어 보세요</span><span class="en">Tap to count 27 sheep</span></p>
+</main>
+<a class="home" href="../../../" aria-label="띵지의 미니 실험실 홈으로" data-en="Home, ddingji’s mini lab"><img src="../../../img/ddingji-logo.svg" alt="" width="72" height="24"><span class="ko">띵지의 미니 실험실</span><span class="en">ddingji’s mini lab</span><span class="go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+<a class="seasons" href="../../"><span class="ko">계절 모음</span><span class="en">All seasons</span></a>
+<div class="lang" role="group" aria-label="언어" data-en="Language"><button type="button" lang="ko" aria-label="KO 한국어">KO</button><span aria-hidden="true">|</span><button type="button" lang="en" aria-label="EN English">EN</button></div>
+<button class="sound" type="button">
+  <span class="sr"><span class="on"><span class="ko">소리 끄기</span><span class="en">Turn sound off</span></span><span class="off"><span class="ko">소리 켜기</span><span class="en">Turn sound on</span></span></span>
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="on" d="M15.5 9.2a4 4 0 0 1 0 5.6M18 6.5a7.8 7.8 0 0 1 0 11"/><path class="off" d="M16 9.5l5 5M21 9.5l-5 5"/></svg>
+</button>
+<script>
+(() => {
+  const $ = s => document.querySelector(s);
+  const flock = $('.flock'), count = $('.count'), hint = $('.hint');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+
+  // 소리: 작은 방울이 두 번 부딪히는 "딸랑". [배율, 크기, 길이(초)]
+  const PARTIALS = [[1, 1, .7], [1.51, .5, .4], [2.24, .32, .26], [3.13, .14, .12]];
+  // 메리의 어린 양(1830년대 곡). 26음이라 한 마리에서 스물일곱 마리까지 26번 누르면 한 곡이 끝난다.
+  // 마디마다 [박, 음]
+  const TUNE = [[[0, 76], [1, 74], [2, 72], [3, 74]], [[0, 76], [1, 76], [2, 76]], [[0, 74], [1, 74], [2, 74]], [[0, 76], [1, 79], [2, 79]],
+    [[0, 76], [1, 74], [2, 72], [3, 74]], [[0, 76], [1, 76], [2, 76], [3, 76]], [[0, 74], [1, 74], [2, 76], [3, 74]], [[0, 72]]];
+  const NOTES = TUNE.flat().map(n => n[1]);
+  const C = [48, 64, 67, 72], A = [45, 64, 69, 72], F = [41, 65, 69, 72], G = [43, 62, 67, 71];
+  const LOOP = [C, A, F, G], SONG = [C, C, G, C, C, C, G, C]; // [베이스, 화음 셋]
+  const BEAT = 60 / 116, hz = n => 440 * 2 ** ((n - 69) / 12);
+  let audio, master, muted = false;
+  try { muted = localStorage.getItem('ding-muted') === '1'; } catch {}
+
+  function strike(hz, t, level) {
+    for (const [ratio, size, length] of PARTIALS) {
+      const osc = audio.createOscillator(), gain = audio.createGain();
+      osc.frequency.value = hz * ratio;
+      gain.gain.setValueAtTime(0, t);
+      gain.gain.linearRampToValueAtTime(level * size, t + .003);
+      gain.gain.exponentialRampToValueAtTime(.0001, t + length);
+      osc.connect(gain).connect(master);
+      osc.start(t);
+      osc.stop(t + length);
+    }
+  }
+  function jingle(note, delay = 0) {
+    if (muted) return;
+    if (!audio) {
+      audio = new (window.AudioContext || window.webkitAudioContext)();
+      master = audio.createGain();
+      master.connect(audio.createDynamicsCompressor()).connect(audio.destination);
+    }
+    if (audio.state !== 'running') audio.resume();
+    const t = audio.currentTime + .005 + delay, pitch = hz(note + 12);
+    strike(pitch, t, .05);
+    strike(pitch, t + .085, .12);
+  }
+
+  // 배경음악: 누르는 동안 쿵짝 반주가 이어지고, 인사할 때 노래 한 곡을 들려준 뒤 끝난다
+  let music = null, pressedAt = 0;
+  function pluck(note, t, level, length, type = 'triangle') {
+    const osc = audio.createOscillator(), gain = audio.createGain();
+    osc.type = type;
+    osc.frequency.value = hz(note);
+    gain.gain.setValueAtTime(0, t);
+    gain.gain.linearRampToValueAtTime(level, t + .008);
+    gain.gain.exponentialRampToValueAtTime(.0001, t + length);
+    osc.connect(gain).connect(master);
+    osc.start(t);
+    osc.stop(t + length);
+  }
+  function bar(t, [bass, ...chord], tune = []) {
+    pluck(bass, t, .11, .7);
+    pluck(bass + 7, t + BEAT * 2, .08, .6);
+    for (const beat of [1, 3]) for (const n of chord) pluck(n, t + BEAT * beat, .022, .32);
+    for (const [beat, n] of tune) { pluck(n, t + BEAT * beat, .11, 1.1, 'sine'); pluck(n + 12, t + BEAT * beat, .035, .6, 'sine'); }
+  }
+  function conduct() {
+    const now = audio.currentTime;
+    if (audio.state !== 'running' || music.next > now + .25) return;
+    music.next = Math.max(music.next, now + .05);
+    const end = music.song ? music.i === SONG.length : music.i % 4 === 0 && now - pressedAt > 8;
+    if (end) {
+      if (!music.song) for (const n of C) pluck(n, music.next, .05, 1.6);
+      clearInterval(music.timer);
+      return music = null;
+    }
+    bar(music.next, music.song ? SONG[music.i] : LOOP[music.i % 4], music.song && TUNE[music.i] || []);
+    music.i++;
+    music.next += BEAT * 4;
+  }
+  function accompany(song = false) {
+    if (muted || !audio) return;
+    pressedAt = audio.currentTime;
+    if (!music) music = { i: 0, next: audio.currentTime + .05, timer: setInterval(conduct, 80) };
+    if (song) { music.song = true; music.i = 0; }
+  }
+  document.addEventListener('visibilitychange', () => { if (audio) document.hidden ? audio.suspend() : audio.resume(); });
+
+  function showSound() {
+    document.body.classList.toggle('muted', muted);
+    if (master) master.gain.setTargetAtTime(muted ? 0 : 1, audio.currentTime, .015);
+  }
+  $('.sound').addEventListener('click', () => {
+    muted = !muted;
+    try { localStorage.setItem('ding-muted', muted ? '1' : '0'); } catch {}
+    showSound();
+  });
+  showSound();
+
+  // 글
+  const ONES = ['', '한', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉'];
+  const ko = n => n === 20 ? '스무' : ['', '열', '스물'][n / 10 | 0] + ONES[n % 10];
+  const TEENS = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
+  const en = n => { const w = n < 20 ? TEENS[n] : 'twenty' + (n % 10 ? '-' + TEENS[n % 10] : ''); return w[0].toUpperCase() + w.slice(1); };
+  const both = (ko, en) => `<span class="ko">${ko}</span><span class="en">${en}</span>`;
+  const sayYear = () => { count.innerHTML = both('2027년은 붉은 양의 해예요', '2027 is the Year of the Red Sheep'); };
+  const sayCount = () => { count.innerHTML = both(`양 ${ko(herd.length)} 마리`, `${en(herd.length)} sheep`); };
+
+  // 양. 서로 겹치지 않게 줄을 세운다
+  const FULL = 27; // 2027년
+  const herd = [];
+  let base = 0;
+
+  function slots(n) {
+    const W = flock.clientWidth, H = flock.clientHeight;
+    let size = 0, rows = 1;
+    for (let r = 1; r <= n; r++) {
+      const c = Math.ceil(n / r), s = Math.min(W / c / 1.04, H / r / 1.04, 340);
+      if ((c > 1 || n === 1) && r <= c + 1 && s > size) { size = s; rows = r; }
+    }
+    const list = [], pitch = size * 1.04, end = r => Math.round((r + 1) * n / rows - .01);
+    for (let r = 0, i = 0; r < rows; r++) {
+      const m = end(r) - i;
+      for (let k = 0; k < m; k++, i++) list.push({ x: W / 2 + (k - (m - 1) / 2) * pitch - size / 2, y: H / 2 + (r - (rows - 1) / 2) * pitch - size / 2, size });
+    }
+    return list;
+  }
+  // 아홉 마리부터는 15칸, 27칸을 미리 잡고 가운데부터 채워, 서 있던 양이 자꾸 자리를 옮기지 않게 한다
+  function seats(n) {
+    const all = slots(n < 9 ? n : n < 16 ? 15 : FULL), x = flock.clientWidth / 2, y = flock.clientHeight / 2;
+    const far = s => Math.hypot(s.x + s.size / 2 - x, s.y + s.size / 2 - y);
+    return all.sort((a, b) => far(a) - far(b)).slice(0, n);
+  }
+  function put(s, at) {
+    s.at = at;
+    s.el.style.transform = `translate(${at.x.toFixed(1)}px, ${at.y.toFixed(1)}px) scale(${(at.size / base).toFixed(4)})`;
+  }
+  // 있던 양은 가까운 자리로만 옮기고, 남은 자리에 새 양이 선다
+  function arrange() {
+    const free = seats(herd.length), old = herd.filter(s => s.at);
+    const cost = (s, f) => s && f ? (s.at.x + s.at.size / 2 - f.x - f.size / 2) ** 2 + (s.at.y + s.at.size / 2 - f.y - f.size / 2) ** 2 : 0;
+    const pairs = old.flatMap(s => free.map(f => [cost(s, f), s, f])).sort((a, b) => a[0] - b[0]), seat = new Map(), taken = new Set();
+    for (const [, s, f] of pairs) if (!seat.has(s) && !taken.has(f)) { seat.set(s, f); taken.add(f); }
+    const order = [...old.map(s => seat.get(s)), ...free.filter(f => !taken.has(f))];
+    // 서로 바꾸면 덜 움직이는 짝은 바꿔, 가다가 엇갈리지 않게 한다
+    for (let again = true; again;) {
+      again = false;
+      for (let i = 0; i < old.length; i++) for (let j = i + 1; j < order.length; j++) {
+        if (cost(old[i], order[j]) + cost(old[j], order[i]) < cost(old[i], order[i]) + cost(old[j], order[j]) - 1) {
+          [order[i], order[j]] = [order[j], order[i]];
+          again = true;
+        }
+      }
+    }
+    [...old, ...herd.filter(s => !s.at)].forEach((s, i) => put(s, order[i]));
+  }
+  function add() {
+    const el = document.createElement('span');
+    el.className = 'sheep';
+    el.innerHTML = '<span class="hop"><span class="wave"></span></span>';
+    const s = { el, hop: el.firstChild, moving: null };
+    // 바로 앞에 나온 양과 박자가 겹치지 않게 시작을 민다
+    s.hop.firstChild.style.animationDelay = `${-(herd.length * .37 % 1).toFixed(2)}s`;
+    herd.push(s);
+    arrange();
+    flock.append(el);
+    return s;
+  }
+  const HOP = [{ transform: 'none' }, { transform: 'scale(1.06, .9)', offset: .16 }, { transform: 'translateY(-9%) scale(.98, 1.03)', offset: .44 }, { transform: 'scale(1.04, .95)', offset: .7 }, { transform: 'translateY(-1.5%)', offset: .85 }, { transform: 'none' }];
+  const POP = [{ transform: 'scale(0)' }, { transform: 'scale(1.06, 1.1)', offset: .55 }, { transform: 'scale(1.02, .96)', offset: .78 }, { transform: 'none' }];
+  function move(s, frames, duration, delay = 0) {
+    // 하던 동작은 끊지 않는다
+    if (reduced.matches || s.moving?.playState === 'running') return;
+    s.moving = s.hop.animate(frames, { duration, delay, easing: 'ease-out', fill: 'backwards' });
+  }
+
+  let stage = 'count'; // count → full(다 센 뒤 인사 직전) → done(인사)
+  const sayHint = (ko, en) => { hint.innerHTML = both(ko, en); hint.classList.remove('gone'); };
+
+  function greet() {
+    flock.classList.add('together');
+    count.innerHTML = both('붉은 양의 해, 새해 복 많이 받으세요', 'Happy Year of the Red Sheep!');
+    [72, 76, 79, 84].forEach((note, i) => jingle(note, i * .13));
+    accompany(true);
+    [...herd].sort((a, b) => a.at.x - b.at.x || a.at.y - b.at.y).forEach((s, i) => move(s, HOP, 620, i * 540 / FULL));
+    // 빠르게 누르던 손이 인사를 바로 넘겨 버리지 않게 잠깐 둔다
+    setTimeout(() => {
+      stage = 'done';
+      sayHint('또 누르면 한 마리부터 다시 시작해요', 'Tap again to start over');
+    }, 1500);
+  }
+  function restart(keep) {
+    for (const s of herd) if (s !== keep) {
+      s.el.classList.add('leave');
+      setTimeout(() => s.el.remove(), 200);
+    }
+    herd.length = 0;
+    herd.push(keep);
+    flock.classList.remove('together');
+    stage = 'count';
+    arrange();
+    sayYear();
+    sayHint('양을 눌러 27마리까지 세어 보세요', 'Tap to count 27 sheep');
+  }
+  // 아이폰은 손을 뗄 때(click)만 소리를 허용한다
+  flock.addEventListener('click', e => {
+    const pressed = herd.find(s => s.el.contains(e.target)) || herd.at(-1);
+    move(pressed, HOP, 550);
+    if (stage === 'done') { jingle(72); return restart(pressed); }
+    const added = stage === 'count';
+    if (added) {
+      move(add(), POP, 420, 120); // 있던 양이 비켜선 뒤에 나온다
+      sayCount();
+      hint.classList.add('gone');
+      if (herd.length === FULL) { stage = 'full'; setTimeout(greet, 1000); }
+    }
+    jingle(added ? NOTES[herd.length - 2] : 72);
+    accompany();
+  });
+  flock.addEventListener('keydown', e => { if (e.repeat) e.preventDefault(); });
+
+  function fit() {
+    base = slots(1)[0].size;
+    flock.style.setProperty('--base', base + 'px');
+    herd.forEach(s => s.el.style.transition = 'none');
+    arrange();
+    flock.offsetWidth;
+    herd.forEach(s => s.el.style.transition = '');
+  }
+  base = slots(1)[0].size;
+  add();
+  sayYear();
+  new ResizeObserver(fit).observe(flock);
+})();
+</script>
+<script>
+// 언어 전환. 글은 .ko / .en 을 CSS 가 고르고, 여기서는 제목 · 그림 설명 · 버튼 이름만 바꾼다
+(() => {
+  const root = document.documentElement, buttons = document.querySelectorAll('.lang button');
+  const swaps = [...document.querySelectorAll('[data-en]')].map(el => {
+    const attr = ['alt', 'aria-label', 'title'].find(a => el.hasAttribute(a));
+    return { el, attr, ko: attr ? el.getAttribute(attr) : el.textContent, en: el.dataset.en };
+  });
+  function show(lang) {
+    root.lang = lang;
+    for (const s of swaps) s.attr ? s.el.setAttribute(s.attr, s[lang]) : s.el.textContent = s[lang];
+    for (const b of buttons) b.setAttribute('aria-pressed', b.lang === lang);
+  }
+  for (const b of buttons) b.addEventListener('click', () => {
+    try { localStorage.setItem('lang', b.lang); } catch {}
+    const url = new URL(location.href);
+    if (url.searchParams.has('lang')) { url.searchParams.set('lang', b.lang); history.replaceState(history.state, '', url); }
+    show(b.lang);
+  });
+  // 뒤로 가기로 되살아난 페이지는 스크립트를 다시 돌리지 않는다
+  addEventListener('pageshow', e => {
+    if (!e.persisted) return;
+    try { show(localStorage.getItem('lang') || root.lang); } catch {}
+  });
+  show(root.lang);
+})();
+</script>
+<script data-goatcounter="https://ddingcut.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
