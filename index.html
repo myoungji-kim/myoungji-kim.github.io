@@ -380,6 +380,22 @@ footer { margin-top: 40px; color: #5a5a63; }
   show(root.lang);
 })();
 </script>
+<script>
+// 집계 제외(#toggle-goatcounter)를 켠 브라우저에서만 "띵지가 누구예요?"를 사이트 전체 조회수로 바꾼다
+(async () => {
+  try {
+    if (localStorage.getItem('skipgc') !== 't') return;
+    const count = async query => {
+      const { count } = await (await fetch('https://ddingcut.goatcounter.com/counter/TOTAL.json' + query)).json();
+      return Number(count.replace(/\D/g, '')).toLocaleString('en-US');
+    };
+    // GoatCounter 의 start 는 UTC 날짜라서 오늘 숫자는 한국 시간 오전 9시에 바뀐다
+    const [today, total] = await Promise.all([count('?start=' + new Date().toISOString().slice(0, 10)), count('')]);
+    document.querySelector('.ask .ko').textContent = `오늘 ${today} · 전체 ${total}`;
+    document.querySelector('.ask .en').textContent = `today ${today} · total ${total}`;
+  } catch {} // 숫자를 못 가져오면 원래 글자가 남는다
+})();
+</script>
 <script data-goatcounter="https://ddingcut.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
